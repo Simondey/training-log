@@ -30,6 +30,12 @@
     #header-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; }
     #header-label { font-size: 11px; color: var(--muted); font-family: 'DM Mono', monospace; letter-spacing: 2px; }
     #header-title { font-size: 26px; font-weight: 700; margin-top: 2px; }
+    /* Race countdown */
+    #race-badge { background: rgba(0,198,255,0.08); border: 1px solid rgba(0,198,255,0.3); border-radius: 14px; padding: 10px 14px; text-align: center; min-width: 96px; }
+    #race-label { font-size: 9px; color: var(--accent2); font-family: 'DM Mono', monospace; letter-spacing: 1px; }
+    #race-days { font-size: 24px; font-weight: 700; color: var(--accent2); font-family: 'DM Mono', monospace; line-height: 1.15; }
+    #race-sub { font-size: 9px; color: var(--muted); font-family: 'DM Mono', monospace; }
+    #race-date { font-size: 9px; color: var(--muted); font-family: 'DM Mono', monospace; margin-top: 2px; opacity: 0.8; }
     #day-pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
     .day-pill { flex-shrink: 0; width: 50px; padding: 10px 0; border-radius: 14px; border: 1px solid var(--border); background: transparent; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; transition: all 0.15s; }
     .day-pill-label { font-size: 9px; color: var(--muted); font-family: 'DM Mono', monospace; letter-spacing: 1px; }
@@ -162,6 +168,12 @@
       <div id="header-label">TRAINING LOG</div>
       <div id="header-title">Simon's Program</div>
     </div>
+    <div id="race-badge">
+      <div id="race-label">SNOQ HALF</div>
+      <div id="race-days">--</div>
+      <div id="race-sub">DAYS TO GO</div>
+      <div id="race-date">JUN 19, 2027</div>
+    </div>
   </div>
   <div id="day-pills"></div>
 </div>
@@ -273,6 +285,31 @@ const workoutPlan = {
   }
 };
 
+// ---- RACE COUNTDOWN ----
+// Snoqualmie Valley Half, Sat June 19, 2027 (local date math, no UTC parsing)
+const RACE_DATE = { y: 2027, m: 5, d: 19 };
+function updateRaceCountdown() {
+  const daysEl = document.getElementById('race-days');
+  const subEl = document.getElementById('race-sub');
+  if (!daysEl) return;
+  const now = new Date();
+  const todayUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  const raceUtc = Date.UTC(RACE_DATE.y, RACE_DATE.m, RACE_DATE.d);
+  const days = Math.round((raceUtc - todayUtc) / 86400000);
+  if (days > 0) {
+    const weeks = Math.floor(days / 7);
+    daysEl.textContent = days;
+    if (subEl) subEl.textContent = days === 1 ? 'DAY TO GO' : 'DAYS · ' + weeks + ' WKS';
+  } else if (days === 0) {
+    daysEl.textContent = 'RACE DAY';
+    daysEl.style.fontSize = '16px';
+    if (subEl) subEl.textContent = 'GO GET IT';
+  } else {
+    daysEl.textContent = 'DONE';
+    if (subEl) subEl.textContent = 'FINISHED';
+  }
+}
+
 const today = new Date().getDay();
 let selectedDay = today;
 let currentView = 'day';
@@ -327,7 +364,7 @@ function setView(v) {
   renderMain();
 }
 
-function renderAll() { renderDayPills(); renderMain(); }
+function renderAll() { renderDayPills(); renderMain(); updateRaceCountdown(); }
 
 function renderMain() {
   const container = document.getElementById('main-content');
